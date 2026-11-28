@@ -55,6 +55,14 @@ export interface BackupData { version: number; exportedAt: string; shops: Shop[]
 export function exportData(): BackupData {
   return { version: 2, exportedAt: new Date().toISOString(), shops: loadShops(), events: loadEvents() };
 }
+
+// クラウド同期用：ファイルにせずJSON文字列を返す（お店・イベントの両方を含む）
+export function serializeData(): string {
+  return JSON.stringify(exportData());
+}
+export function applyData(json: string): boolean {
+  try { return importData(JSON.parse(json)); } catch { return false; }
+}
 export function importData(raw: unknown): boolean {
   if (!raw || typeof raw !== 'object') return false;
   const d = raw as Partial<BackupData>;

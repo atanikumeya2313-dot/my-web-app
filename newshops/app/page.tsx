@@ -1,13 +1,15 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { Shop, ShopStatus, ShopCandidate, SearchShop, PlaceShop, MyEvent, EventCandidate, EHIME_AREAS } from './types';
-import { loadShops, saveShops, loadEvents, saveEvents, daysUntil, eventStatus, mapUrl, exportData, importData } from './lib/storage';
+import { loadShops, saveShops, loadEvents, saveEvents, daysUntil, eventStatus, mapUrl, exportData, importData, serializeData, applyData } from './lib/storage';
 import ShopForm from './components/ShopForm';
 import DiscoverModal from './components/DiscoverModal';
 import SearchModal from './components/SearchModal';
 import GoogleSearchModal from './components/GoogleSearchModal';
 import EventForm from './components/EventForm';
 import EventDiscoverModal from './components/EventDiscoverModal';
+import CloudSync from './components/CloudSync';
+import { useAutoSync } from './lib/autoSync';
 
 type Mode = 'shops' | 'events';
 type StatusFilter = 'all' | 'planned' | 'open';
@@ -37,10 +39,19 @@ export default function Home() {
   const [edEvent,    setEdEvent]    = useState<MyEvent | undefined>();
   const [evDraft,    setEvDraft]    = useState<Partial<MyEvent> | undefined>();
   const [showEvAi,   setShowEvAi]   = useState(false);
+  const [showCloud,  setShowCloud]  = useState(false);
 
   /* eslint-disable react-hooks/set-state-in-effect */
   useEffect(() => { setShops(loadShops()); setEvents(loadEvents()); }, []);
   /* eslint-enable react-hooks/set-state-in-effect */
+
+  // 自動同期（安全設計・オン時のみ動作）。お店・イベントの両方をまとめて同期。
+  useAutoSync({
+    bucket: 'newshops',
+    serialize: serializeData,
+    apply: applyData,
+    hasData: () => { try { return loadShops().length > 0 || loadEvents().length > 0; } catch { return false; } },
+  });
 
   function persist(next: Shop[]) { setShops(next); saveShops(next); }
   function persistEv(next: MyEvent[]) { setEvents(next); saveEvents(next); }
@@ -241,6 +252,7 @@ export default function Home() {
             <h1 className="text-base font-bold text-gray-800">🏪 えひめ新店・イベント</h1>
           </div>
           <div className="flex items-center gap-1.5">
+            <button onClick={() => setShowCloud(true)} className="text-xs px-2.5 py-1 rounded-full bg-blue-50 text-blue-600 font-medium">☁️同期</button>
             <button onClick={handleExport} className="text-xs px-2.5 py-1 rounded-full bg-gray-100 text-gray-500">書出</button>
             <button onClick={() => importRef.current?.click()} className="text-xs px-2.5 py-1 rounded-full bg-gray-100 text-gray-500">読込</button>
             <input ref={importRef} type="file" accept=".json" className="hidden" onChange={handleImport} />
@@ -447,6 +459,14 @@ export default function Home() {
         <EventForm editing={edEvent} draft={evDraft} onSave={handleSaveEv}
           onDelete={edEvent ? handleDeleteEv : undefined}
           onClose={() => { setShowEvForm(false); setEdEvent(undefined); setEvDraft(undefined); }} />
+      )}
+      {showCloud && (
+        <CloudSync
+          bucket="newshops"
+          serialize={serializeData}
+          apply={applyData}
+          onClose={() => setShowCloud(false)}
+        />
       )}
     </div>
   );
