@@ -1,9 +1,5 @@
 {
   "rewrites": [
-    { "source": "/quake", "destination": "https://earthquake-app-delta.vercel.app/quake" },
-    { "source": "/quake/", "destination": "https://earthquake-app-delta.vercel.app/quake" },
-    { "source": "/quake/:path*", "destination": "https://earthquake-app-delta.vercel.app/quake/:path*" },
-
     { "source": "/interest", "destination": "https://interest-zeta.vercel.app/interest" },
     { "source": "/interest/", "destination": "https://interest-zeta.vercel.app/interest" },
     { "source": "/interest/:path*", "destination": "https://interest-zeta.vercel.app/interest/:path*" },
@@ -11,6 +7,10 @@
     { "source": "/kakeibo", "destination": "https://kakeibo-seven-iota.vercel.app/kakeibo" },
     { "source": "/kakeibo/", "destination": "https://kakeibo-seven-iota.vercel.app/kakeibo" },
     { "source": "/kakeibo/:path*", "destination": "https://kakeibo-seven-iota.vercel.app/kakeibo/:path*" },
+
+    { "source": "/inventory", "destination": "https://inventory-xi-three.vercel.app/inventory" },
+    { "source": "/inventory/", "destination": "https://inventory-xi-three.vercel.app/inventory" },
+    { "source": "/inventory/:path*", "destination": "https://inventory-xi-three.vercel.app/inventory/:path*" },
 
     { "source": "/todo", "destination": "https://todo-sandy-eight-90.vercel.app/todo" },
     { "source": "/todo/", "destination": "https://todo-sandy-eight-90.vercel.app/todo" },
@@ -23,10 +23,6 @@
     { "source": "/newshops", "destination": "https://newshops-pi.vercel.app/newshops" },
     { "source": "/newshops/", "destination": "https://newshops-pi.vercel.app/newshops" },
     { "source": "/newshops/:path*", "destination": "https://newshops-pi.vercel.app/newshops/:path*" },
-
-    { "source": "/books", "destination": "https://books-eta-blue.vercel.app/books" },
-    { "source": "/books/", "destination": "https://books-eta-blue.vercel.app/books" },
-    { "source": "/books/:path*", "destination": "https://books-eta-blue.vercel.app/books/:path*" },
 
     { "source": "/gym", "destination": "https://gym-ten-topaz.vercel.app/gym" },
     { "source": "/gym/", "destination": "https://gym-ten-topaz.vercel.app/gym" },
