@@ -14,6 +14,7 @@ import ItemForm from './components/ItemForm';
 import AiAddModal, { ParsedItem } from './components/AiAddModal';
 import CloudSync from './components/CloudSync';
 import { useAutoSync } from './lib/autoSync';
+import { cloudPush, CODE_KEY } from './lib/cloud';
 import { roundQty, formatQty } from './lib/qty';
 
 type Tab = 'inventory' | 'shopping' | 'history';
@@ -149,6 +150,25 @@ export default function Home() {
     if (!confirm('履歴をすべて削除しますか？')) return;
     clearHistory();
     setHistory([]);
+  };
+
+  // 在庫データ（在庫一覧＋履歴）を全てリセット。カテゴリ・アイコン設定は残す。
+  // クラウド同期を使っている場合は、空の状態をクラウドにも反映して「再取得で戻る」のを防ぐ。
+  const handleResetAll = async () => {
+    if (!confirm('在庫一覧と履歴をすべて削除してリセットします。\n（カテゴリ設定は残ります）\nこの操作は取り消せません。よろしいですか？')) return;
+    if (!confirm('本当にリセットしますか？元に戻せません。')) return;
+    replaceItems([]);
+    clearHistory();
+    setItems([]);
+    setHistory([]);
+    setEditing(undefined);
+    try {
+      const c = (localStorage.getItem(CODE_KEY) ?? '').trim();
+      if (c.length >= 4) {
+        const { at } = await cloudPush(c, 'inventory', serializeData());
+        if (at) { try { localStorage.setItem('cloud_last_at_inventory', at); } catch {} }
+      }
+    } catch { /* 通信失敗時もローカルのリセットは完了している */ }
   };
 
   const handleRestock = (id: string) => {
@@ -503,6 +523,7 @@ export default function Home() {
           bucket="inventory"
           serialize={serializeData}
           apply={(json) => importData(json) !== null}
+          onReset={handleResetAll}
           onClose={() => setShowCloud(false)}
         />
       )}

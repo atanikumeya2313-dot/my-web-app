@@ -7,10 +7,11 @@ interface Props {
   bucket: string;
   serialize: () => string;
   apply: (json: string) => boolean;
+  onReset?: () => void | Promise<void>;
   onClose: () => void;
 }
 
-export default function CloudSync({ bucket, serialize, apply, onClose }: Props) {
+export default function CloudSync({ bucket, serialize, apply, onReset, onClose }: Props) {
   const [code, setCode] = useState('');
   const [auto, setAuto] = useState(false);
   const [busy, setBusy] = useState<'' | 'push' | 'pull'>('');
@@ -111,6 +112,23 @@ export default function CloudSync({ bucket, serialize, apply, onClose }: Props) 
           </div>
           {msg && (
             <p className={`text-xs rounded-lg px-3 py-2 ${msg.ok ? 'bg-green-50 text-green-600' : 'bg-red-50 text-red-500'}`}>{msg.t}</p>
+          )}
+
+          {onReset && (
+            <div className="mt-2 pt-3 border-t border-gray-100">
+              <p className="text-[11px] text-gray-400 mb-1.5">在庫一覧と履歴をすべて消して最初からやり直します（カテゴリ設定は残ります）。同期オンの場合はクラウド側も空にします。</p>
+              <button
+                onClick={async () => {
+                  setBusy('push'); setMsg(null);
+                  try { await onReset(); setMsg({ t: '在庫データをリセットしました。', ok: true }); }
+                  catch { setMsg({ t: 'リセット中にエラーが発生しました。', ok: false }); }
+                  finally { setBusy(''); }
+                }}
+                disabled={busy !== ''}
+                className="w-full py-2.5 rounded-xl border border-red-200 text-red-500 text-sm font-bold disabled:opacity-50 hover:bg-red-50">
+                🗑 在庫データをすべてリセット
+              </button>
+            </div>
           )}
         </div>
       </div>
