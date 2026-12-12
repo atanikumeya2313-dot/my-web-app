@@ -15,18 +15,24 @@ interface Props {
   categories: Category[];
 }
 
+const RANGES = [6, 12, 24] as const;
+type Range = typeof RANGES[number];
+
 export default function CategoryTrendGraph({ transactions, categories }: Props) {
   const [type,       setType]       = useState<TxType>('expense');
   const [hiddenCats, setHiddenCats] = useState<Set<string>>(new Set());
   const [showTable,  setShowTable]  = useState(false);
+  const [range,      setRange]      = useState<Range>(12);
 
   const filteredCats = categories.filter(c => c.type === type);
 
   const now = new Date();
-  const months = Array.from({ length: 12 }, (_, i) => {
-    const d   = new Date(now.getFullYear(), now.getMonth() - 11 + i, 1);
+  const months = Array.from({ length: range }, (_, i) => {
+    const d   = new Date(now.getFullYear(), now.getMonth() - (range - 1) + i, 1);
     const ym  = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
-    const label = `${d.getMonth() + 1}月`;
+    const m   = d.getMonth() + 1;
+    // 1月には年（下2桁）を付けて年の変わり目を分かるようにする
+    const label = m === 1 ? `'${String(d.getFullYear()).slice(2)} ${m}月` : `${m}月`;
     const monthTxs = transactions.filter(t => t.date.startsWith(ym) && t.type === type);
 
     const entry: Record<string, string | number> = { label, ym };
@@ -52,11 +58,21 @@ export default function CategoryTrendGraph({ transactions, categories }: Props) 
   return (
     <div>
       {/* 収入・支出 切り替え */}
-      <div className="flex rounded-lg overflow-hidden border border-gray-200 mb-4">
+      <div className="flex rounded-lg overflow-hidden border border-gray-200 mb-3">
         {(['expense', 'income'] as TxType[]).map(t => (
           <button key={t} onClick={() => { setType(t); setHiddenCats(new Set()); }}
             className={`flex-1 py-1.5 text-sm font-medium transition-colors ${type === t ? 'bg-blue-500 text-white' : 'bg-white text-gray-500'}`}>
             {t === 'expense' ? '支出' : '収入'}
+          </button>
+        ))}
+      </div>
+
+      {/* 表示する期間（月数）の切り替え */}
+      <div className="flex rounded-lg overflow-hidden border border-gray-200 mb-4">
+        {RANGES.map(r => (
+          <button key={r} onClick={() => setRange(r)}
+            className={`flex-1 py-1.5 text-sm font-medium transition-colors ${range === r ? 'bg-blue-500 text-white' : 'bg-white text-gray-500'}`}>
+            {r}か月
           </button>
         ))}
       </div>
